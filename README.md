@@ -11,6 +11,7 @@ topology optimization. Current physics-backed validation concerns `para`;
 
 ## Start here
 
+- [PWE Studio: local graphical forward/inverse workspace](docs/STUDIO.md)
 - [Forward/inverse equations and algorithms](docs/FORWARD_AND_INVERSE_DESIGN.md)
 - [Installation and reproduction](docs/REPRODUCIBILITY.md)
 - [Results generated from saved JSON](docs/RESULTS_SNAPSHOT.md)
@@ -19,6 +20,22 @@ topology optimization. Current physics-backed validation concerns `para`;
 - [Interactive contour map](results/pure_pwe_atlas_validation_v1/final/validated_response_atlas.html)
 
 ![PWE proposal contours and independently checked candidates](results/pure_pwe_atlas_validation_v1/final/validated_response_atlas.png)
+
+## Interactive workspace
+
+Double-click **start_pwe_studio.cmd** on Windows, or run this from your configured
+physics environment:
+
+```powershell
+python scripts/launch_studio.py
+```
+
+The local interface includes a live unit-cell drawing in both modes, real band
+diagrams, gap/edge metrics, saved M25 examples, an interactive proposal atlas,
+materials and methods, SVG/JSON exports, and a presentation view. Forward jobs
+use M20; inverse jobs perform an unchanged-candidate M25 check. Computation starts
+only when you press Run. No ML, new runtime packages, cloud upload or web build
+is needed. See the [Studio guide](docs/STUDIO.md) for limits and reproducibility.
 
 ## Algorithms retained
 

@@ -5,7 +5,7 @@ Output: one pair of parent-equilateral-triangle side lengths L1 and L2, in micro
 plus the achieved gap, band edges, error and search status.
 The validated disk-clipped `para` construction, materials, lattice and k-path remain fixed.
 
-From the `Tushar` directory, CPU:
+From the `em-unitcell-opt` directory, CPU:
 
 ```powershell
 python scripts/inverse_pwe.py 20

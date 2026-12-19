@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Waveguide Builder &amp; Viewer · PWE Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/waveguide.css">
+  <script src="/waveguide.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="PWE Studio home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 36 11v18L20 38 4 29V11Z"/><path d="m13 14 14 0-7 12Z"/></svg>
+      <span>PWE<span class="brand-light"> STUDIO</span><small>WAVEGUIDE DESIGN &amp; COMSOL EXPORT</small></span>
+    </a>
+    <nav aria-label="Workspace navigation">
+      <a href="/">Unit-cell studio</a>
+      <a href="/waveguide.html" class="nav-active">Waveguide builder &amp; viewer</a>
+      <a href="#m8-builder">M8 Builder</a>
+    </nav>
+    <span class="local-badge"><i></i> Local FEM · vpc-waveguide-design/1</span>
+  </header>
+
+  <main class="wg-main">
+    <section class="heading-row">
+      <div>
+        <div class="eyebrow">VALLEY PHOTONIC CRYSTAL WAVEGUIDE · M2 / M4 / M7</div>
+        <h1>Verification inspector, M8 builder &amp; COMSOL 6.4 export.</h1>
+        <p>Reads verified <code>results.json</code> runs automatically, and builds custom topological vs conventional layouts ready for COMSOL 6.4.</p>
+      </div>
+      <div class="wg-toolbar">
+        <label class="wg-select-label">Run folder
+          <select id="folder-select"></select>
+        </label>
+        <label class="wg-select-label">Device design
+          <select id="design-select"></select>
+        </label>
+      </div>
+    </section>
+
+    <div id="wg-status" class="notice" hidden></div>
+
+    <div class="wg-metrics" id="wg-metrics">
+      <div class="metric highlight"><span>Wall / Layout</span><strong id="m-layout">—</strong><small id="m-holes">— holes</small></div>
+      <div class="metric"><span>Unit cell (L1, L2)</span><strong id="m-dims">—</strong><small id="m-a">a = 242.5 µm</small></div>
+      <div class="metric"><span>Bulk gap (FEM)</span><strong id="m-gap">—</strong><small id="m-cv">|C_v| —</small></div>
+      <div class="metric"><span>W1 single-mode / T_true</span><strong id="m-sm">—</strong><small id="m-tbend">T_true —</small></div>
+    </div>
+
+    <div class="wg-grid">
+      <section class="panel wg-geom-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Saved Device Geometry (SVG)</h2>
+            <p id="geom-subtitle">Drag to pan · wheel to zoom · exact triangle ∩ disc arcs</p>
+          </div>
+          <div class="wg-zoom-controls">
+            <button type="button" class="icon-button" id="zoom-in" title="Zoom in">+</button>
+            <button type="button" class="icon-button" id="zoom-out" title="Zoom out">−</button>
+            <button type="button" class="icon-button" id="zoom-reset" title="Reset view">Reset</button>
+          </div>
+        </div>
+        <div class="wg-svg-wrap" id="svg-wrap">
+          <svg id="wg-svg" viewBox="-6 -14 44 28" role="img" aria-label="Waveguide device geometry"></svg>
+        </div>
+        <div class="cell-legend">
+          <span><i class="swatch big-hole"></i>Big hole (L1)</span>
+          <span><i class="swatch small-hole"></i>Small hole (L2)</span>
+          <span><i class="swatch pml-box"></i>PML box</span>
+          <span><i class="swatch mon-box"></i>Monitor strip</span>
+        </div>
+      </section>
+
+      <div class="wg-side-charts">
+        <section class="panel wg-chart-panel">
+          <div class="panel-head">
+            <div>
+              <h2>M2 Edge Band Diagram</h2>
+              <p id="edge-subtitle">Supercell dispersion &amp; bulk gap</p>
+            </div>
+            <span class="mini-tag" id="edge-tag">M2</span>
+          </div>
+          <svg id="edge-svg" viewBox="0 0 560 280" role="img" aria-label="Edge band diagram"></svg>
+          <p class="micro wg-chart-note" id="edge-note">Waiting for results.json…</p>
+        </section>
+
+        <section class="panel wg-chart-panel">
+          <div class="panel-head">
+            <div>
+              <h2>M4/M7 Bend Transmission T_true(f)</h2>
+              <p id="trans-subtitle">Forward-normalised P_out(Z) / P_fwd(Z) (conventional band-mean, multimode)</p>
+            </div>
+            <span class="mini-tag" id="trans-tag">M4/M7</span>
+          </div>
+          <svg id="trans-svg" viewBox="0 0 560 280" role="img" aria-label="Transmission spectra"></svg>
+          <p class="micro wg-chart-note" id="trans-note">Waiting for results.json…</p>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel wg-table-wrap" id="disorder-section" hidden>
+      <div class="panel-head" style="padding:0">
+        <div>
+          <h2>M7 Wall Disorder Robustness Summary (±4 rows, 5 seeds)</h2>
+          <p id="disorder-note" class="micro">Loaded from results.json</p>
+        </div>
+        <span class="mini-tag">M7 TASK 5</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Design</th><th>Kind</th><th>|C_v|</th><th>σ (%)</th><th>Mean T_true ± std</th><th>Mean loss ± std (dB)</th><th>Mean R</th></tr>
+        </thead>
+        <tbody id="disorder-tbody"></tbody>
+      </table>
+    </section>
+
+    <section class="m8-section" id="m8-builder">
+      <div class="heading-row" style="margin-bottom:10px">
+        <div>
+          <div class="eyebrow">M8 DESIGN BUILDER &amp; COMSOL 6.4 EXPORT</div>
+          <h2>Build topological &amp; conventional waveguides, inspect walls &amp; export to COMSOL 6.4.</h2>
+          <p>GP predictions and geometry build run instantaneously without heavy FEM solves. Edge bands &amp; |C_v| remain off unless requested.</p>
+        </div>
+      </div>
+
+      <div class="m8-builder-grid">
+        <form id="m8-form" class="panel m8-controls">
+          <div class="m8-tab-bar" role="group" aria-label="Builder input mode">
+            <button type="button" id="b-tab-fwd" class="active">Forward (L1, L2)</button>
+            <button type="button" id="b-tab-inv">Inverse (Target f1, f2)</button>
+          </div>
+
+          <div id="b-fwd-fields">
+            <div class="m8-row2">
+              <div><label class="input-label" for="b-l1">L1 (µm)</label><input id="b-l1" type="number" step="any" value="179.929825"></div>
+              <div><label class="input-label" for="b-l2">L2 (µm)</label><input id="b-l2" type="number" step="any" value="98.164015"></div>
+            </div>
+            <div id="b-gp-range" class="m8-range-note">GP training range (a=242.5 µm): L1 140.0–189.0 µm · L2 91.0–140.0 µm</div>
+          </div>
+
+          <div id="b-inv-fields" hidden>
+            <div class="m8-row2">
+              <div><label class="input-label" for="b-f1">Target f1 (GHz)</label><input id="b-f1" type="number" step="any" value="317.30"></div>
+              <div><label class="input-label" for="b-f2">Target f2 (GHz)</label><input id="b-f2" type="number" step="any" value="339.19"></div>
+            </div>
+            <p class="micro">GP inverse proposes L1 and L2 matching f1_max and f2_min (offset-calibrated to FEM).</p>
+          </div>
+
+          <div class="m8-row2">
+            <div><label class="input-label" for="b-a">a (µm)</label><input id="b-a" type="number" step="any" value="242.5"></div>
+            <div><label class="input-label" for="b-layout">Layout</label>
+              <select id="b-layout">
+                <option value="zbend" selected>Z-bend (±120°)</option>
+                <option value="straight">Straight</option>
+                <option value="custom">Custom lattice path</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="b-custom-fields" hidden>
+            <label class="input-label" for="b-segments">Custom segments (length_a, turn_deg per line)</label>
+            <textarea id="b-segments" rows="4" style="width:100%;font-family:monospace;font-size:11px;padding:7px;border:1px solid #dce3dd;border-radius:5px">10, 0
+8, 120
+10, -120</textarea>
+            <p class="micro">Turns of ±120° keep big–big wall; ±60° warns mixed walls; off-lattice turns like 110° are refused.</p>
+          </div>
+
+          <div class="m8-row2">
+            <div><label class="input-label" for="b-clad">Cladding rows</label><input id="b-clad" type="number" min="4" max="24" value="12"></div>
+            <div><label class="input-label" for="b-pml">PML (a)</label><input id="b-pml" type="number" step="0.5" min="1" max="12" value="5.0"></div>
+          </div>
+          <div class="m8-row2">
+            <div><label class="input-label" for="b-src-x">Source x (a)</label><input id="b-src-x" type="number" step="any" value="3.0"></div>
+            <div><label class="input-label" for="b-src-y">Source y (a)</label><input id="b-src-y" type="number" step="any" value="0.1"></div>
+          </div>
+
+          <div class="m8-actions">
+            <button type="submit" class="primary" id="b-run" style="flex:1">Build &amp; Preview (GP, &lt;1 s)</button>
+          </div>
+          <div class="m8-actions">
+            <button type="button" class="secondary" id="b-dl-topo" style="flex:1">↓ Topo COMSOL .zip</button>
+            <button type="button" class="secondary" id="b-dl-conv" style="flex:1">↓ Conv COMSOL .zip</button>
+          </div>
+          <p class="micro">Package includes <code>holes.dxf</code> (arc bulges), <code>params.txt</code>, <code>build_model.java</code>, <code>holes.csv</code>, <code>design.json</code>, <code>README.txt</code>.</p>
+        </form>
+
+        <div>
+          <div id="b-error" class="m8-err-banner" hidden></div>
+          <div id="b-warn" class="m8-warn-banner" hidden></div>
+
+          <div class="m8-card-list">
+            <div class="m8-card"><span>GP Predicted Bulk Gap (FEM ±1σ)</span><strong id="b-gap-out">—</strong><small id="b-std-out">Range check —</small></div>
+            <div class="m8-card"><span>Fabrication · Thinnest Si Wall</span><strong id="b-wall-out">—</strong><small id="b-size-out">Device footprint —</small></div>
+            <div class="m8-card"><span>Wall Termination &amp; Holes</span><strong id="b-holes-out">—</strong><small id="b-turn-out">Path turns —</small></div>
+          </div>
+
+          <div class="m8-dual-views">
+            <section class="panel wg-geom-panel">
+              <div class="panel-head" style="padding:14px 16px 8px">
+                <div><h2>Topological Design</h2><p id="b-topo-sub">P / P' big–big domain wall</p></div>
+                <span class="mini-tag">TOPO</span>
+              </div>
+              <div class="wg-svg-wrap compact"><svg id="b-svg-topo" class="wg-mini-svg" role="img" aria-label="Builder topological preview"></svg></div>
+            </section>
+            <section class="panel wg-geom-panel">
+              <div class="panel-head" style="padding:14px 16px 8px">
+                <div><h2>Conventional Design</h2><p id="b-conv-sub">Line defect reference</p></div>
+                <span class="mini-tag">CONV</span>
+              </div>
+              <div class="wg-svg-wrap compact"><svg id="b-svg-conv" class="wg-mini-svg" role="img" aria-label="Builder conventional preview"></svg></div>
+            </section>
+          </div>
+
+          <div class="m8-optional-row">
+            <div>
+              <strong>Edge Bands &amp; |C_v| (not GP outputs):</strong>
+              <span id="b-opt-status" class="muted" style="margin-left:6px">Not computed (no full simulation auto-run on builder)</span>
+            </div>
+            <div class="m8-actions">
+              <button type="button" class="secondary" id="b-btn-cv">Optional: Compute |C_v| (~1 min)</button>
+              <button type="button" class="secondary" id="b-btn-edge">Optional: Compute Edge Bands (~3 min)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

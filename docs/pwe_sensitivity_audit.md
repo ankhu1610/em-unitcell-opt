@@ -6,7 +6,7 @@ It hashes the protected solver files and prior results and checks those hashes
 after every completed case. All numerical output is under
 `results/pwe_sensitivity_audit/`.
 
-Run from `Tushar`:
+Run from `em-unitcell-opt`:
 
 ```powershell
 python scripts/audit_pwe_sensitivity.py

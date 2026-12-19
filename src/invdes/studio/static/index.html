@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>PWE Studio · Electromagnetic design</title>
+  <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="PWE Studio home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 36 11v18L20 38 4 29V11Z"/><path d="m13 14 14 0-7 12Z"/></svg><span>PWE<span class="brand-light"> STUDIO</span><small>ELECTROMAGNETIC DESIGN LAB</small></span></a>
+    <nav aria-label="Workspace navigation"><a href="#workspace" class="nav-active">Workspace</a><a href="/waveguide.html">Waveguide viewer</a><a href="#atlas-section">Response atlas</a><a href="#method">Methods & materials</a></nav>
+    <span class="local-badge"><i></i> GP default · PWE optional</span>
+  </header>
+  <main id="workspace">
+    <section class="heading-row">
+      <div><div class="eyebrow">HEXAGONAL PHOTONIC CRYSTAL / PARA FAMILY</div><h1>Explore the geometry of a band gap.</h1><p>From a unit cell to its response. From a target response back to a design.</p></div>
+      <button id="present" class="secondary" type="button" aria-pressed="false"><span aria-hidden="true">⛶</span> Presentation view</button>
+    </section>
+    <div id="global-message" class="notice" role="status" hidden></div>
+    <div id="run-indicator" class="running-notice" role="status" hidden></div>
+    <div id="loading" class="loading">Loading real PWE spectra and material specifications…</div>
+    <div class="workspace-grid" id="app" hidden>
+      <aside class="controls panel">
+        <div class="section-label">01 / DESIGN CONTROLS</div>
+        <div class="mode-switch" role="group" aria-label="Modeling mode"><button id="mode-forward" class="active" aria-pressed="true" type="button">Forward</button><button id="mode-inverse" aria-pressed="false" type="button">Inverse</button></div>
+        <h2 id="mode-title">Define your unit cell</h2><p id="mode-copy" class="muted">Choose the two parent-triangle side lengths. Physics gives you the bands.</p>
+        <form id="run-form">
+          <fieldset id="design-fields">
+            <div id="inverse-fields" hidden>
+              <label class="input-label" for="target">Lower band edge f1 <span>GHz</span></label><input id="target" type="number" min="0.001" step="any" value="306.488870">
+              <label class="input-label" for="target-upper">Upper band edge f2 <span>GHz</span></label><input id="target-upper" type="number" min="0.001" step="any" value="328.995687">
+              <p class="micro">Match max band 1 and min band 2 separately. Experimental two-edge search; validation pending. Berry analysis is a separate calculation; protection is not established.</p>
+              <label class="input-label" for="start-method">Starting point</label><select id="start-method"><option value="atlas">Nearest saved edge pair</option><option value="manual">Current L1 / L2 geometry</option></select>
+              <p class="micro">An interpolated proposal starts the search. Fresh PWE calculations decide acceptance.</p>
+              <div class="divider"></div>
+            </div>
+            <div class="dimension"><label class="input-label" for="l1">L1 <span>μm · downward inclusion</span></label><input id="l1" type="number" step="any"><input id="l1-range" aria-label="L1 side length slider" type="range" step="0.01"><div class="range-ends"><span id="l1-min"></span><span id="l1-max"></span></div></div>
+            <div class="dimension"><label class="input-label" for="l2">L2 <span>μm · upward inclusion</span></label><input id="l2" type="number" step="any"><input id="l2-range" aria-label="L2 side length slider" type="range" step="0.01"><div class="range-ends"><span id="l2-min"></span><span id="l2-max"></span></div></div>
+            <div class="dimension"><label class="input-label" for="solver">Model solver <span id="solver-badge">default: GP</span></label><select id="solver"><option value="gp" selected>GP surrogate (fast · default · no PWE)</option><option value="pwe">PWE physics solver (optional · full bands)</option></select><p id="solver-hint" class="micro">Uses the frozen 184-point GP surrogate for instant predictions without running PWE.</p></div>
+            <div class="fixed-spec"><span>Fixed lattice constant</span><strong>a = <span id="lattice-value">242.5</span> μm</strong></div>
+            <details id="pwe-options" class="solver-options" hidden><summary>Optional PWE solver &amp; runtime settings</summary><label class="input-label" for="device">Compute device</label><select id="device"></select><label class="input-label" for="budget">Runtime budget <span>minutes</span></label><input id="budget" type="number" min="1" max="120" step="1" value="30"><p class="micro">M20 · 281 k points · float64 / complex128. Inverse candidates also get an unchanged-geometry M25 check. The budget is a stop limit, not an ETA.</p></details>
+            <label class="acknowledge"><input id="acknowledge" type="checkbox" checked required><span>I understand GP provides surrogate estimates and optional PWE runs sampled-path calculations.</span></label>
+          </fieldset>
+          <button class="primary run-button" id="run" type="submit"><span id="run-label">Run GP forward</span><span aria-hidden="true">↗</span></button>
+          <p id="run-note" class="micro run-note">Instant GP surrogate prediction (no PWE solve). Saved examples below load instantly.</p>
+        </form>
+        <div id="job-panel" class="job-panel" hidden aria-live="polite"><strong id="job-title"></strong><p id="job-copy"></p><progress id="job-progress" max="281" value="0" aria-label="Current spectrum path progress"></progress><p id="job-detail" class="micro"></p><button id="cancel" type="button" class="secondary">Cancel at next checkpoint</button></div>
+        <div class="device-info"><span class="status-dot"></span><span id="device-info">Local numerical backend</span></div>
+      </aside>
+      <section class="results" aria-label="Model results">
+        <div class="result-header"><div><span class="section-label">02 / PHYSICS RESPONSE</span><div id="result-heading">A real spectrum, ready to explore.</div></div><span id="provenance" class="badge">Saved · M25</span></div>
+        <div id="stale" class="notice amber" role="status" hidden>Geometry changed. The diagram shows your inputs; the bands and metrics still belong to the previous result. Run forward to update them.</div>
+        <div class="metrics" id="metrics">
+          <div class="metric highlight"><span>Signed path gap</span><strong id="gap-value">—</strong><small id="gap-note">GHz · band 1 → 2</small></div>
+          <div class="metric"><span>Gap center</span><strong id="mid-value">—</strong><small>GHz · midpoint of edges</small></div>
+          <div class="metric"><span>Relative gap</span><strong id="relative-value">—</strong><small>gap / center × 100</small></div>
+          <div class="metric"><span id="quality-label">M25 target error</span><strong id="quality-value">—</strong><small id="quality-note">GHz · tolerance ±0.05</small></div>
+        </div>
+        <div class="visual-grid">
+          <section class="panel cell-panel"><div class="panel-head"><div><h2>Unit cell</h2><p>Real-space geometry</p></div><span class="mini-tag">PARA</span></div><svg id="unit-cell" viewBox="0 0 440 350" role="img" aria-label="Hexagonal primitive unit cell with two clipped triangular air holes"></svg><div class="cell-legend"><span><i class="swatch dielectric"></i>Dielectric · εᵣ = 9</span><span><i class="swatch air"></i>Air · εᵣ = 1</span></div><div class="geometry-readout"><span id="cell-l1">L1 —</span><span id="cell-l2">L2 —</span></div><p class="micro cell-note">Each hole is a triangle ∩ disk, not a sharp triangle. L1/L2 denote the parent-triangle sides.</p><button type="button" class="text-button" id="export-cell">↓ Export unit-cell SVG</button></section>
+          <section class="panel band-panel"><div class="panel-head"><div><h2>Band structure</h2><p>TE (H<sub>z</sub>) · Γ → M → K → Γ</p></div><button type="button" class="icon-button" id="export-band" aria-label="Export band diagram as SVG" title="Export band diagram as SVG">↓ SVG</button></div><div class="band-legend"><span><i class="line-key first"></i>Band 1</span><span><i class="line-key second"></i>Band 2</span><span><i class="swatch gap"></i>Positive path gap</span></div><svg id="band-chart" viewBox="0 0 660 350" role="img" aria-label="First two PWE frequency bands along the sampled reciprocal-space path"></svg><div id="band-tooltip" class="chart-readout" aria-live="off">Hover over the plot to inspect k and both frequencies.</div><div class="band-edges"><span>Lower edge <strong id="lower-edge">—</strong></span><span>Upper edge <strong id="upper-edge">—</strong></span></div><p class="micro">281 samples, t = 0.10…2.90. Γ endpoints are not sampled. Shading denotes the signed-gap interval only when positive.</p></section>
+        </div>
+        <section class="validation-strip" aria-label="Result validation"><div><span class="check-icon" aria-hidden="true">✓</span><div><strong id="validation-title">Independent cutoff check</strong><p id="validation-copy"></p></div></div><button id="export-json" type="button" class="secondary">↓ Result JSON</button></section>
+        <div class="scope-note"><strong>Scientific scope</strong><span>Sampled-path gap, not a full-Brillouin-zone certificate. Two cutoffs do not certify continuum accuracy. A gap can correspond to more than one geometry.</span></div>
+      </section>
+    </div>
+    <section class="examples-section" aria-labelledby="examples-title"><div class="section-heading"><div><div class="section-label">START WITH EVIDENCE</div><h2 id="examples-title">Four targets. Four checked designs.</h2></div><p>Load genuine saved M25 spectra. No new computation.</p></div><div id="examples" class="examples"></div></section>
+    <section class="atlas-section panel" id="atlas-section"><div class="atlas-intro"><div class="section-label">03 / RESPONSE LANDSCAPE</div><h2>A map of possibilities.</h2><p>Explore how the signed gap responds to L1 and L2. Click the map to set a geometry, then calculate its true response.</p><span class="badge outline">Interpolation · proposals only</span><dl class="atlas-facts"><div><dt>Source</dt><dd id="observation-count">— PWE samples</dd></div><div><dt>Method</dt><dd>Thin-plate RBF, smoothing 0.02</dd></div><div><dt>Contours</dt><dd>7.5 / 15 / 22.5 / 27.5 GHz</dd></div></dl><p class="micro">No COMSOL fitting and no ML training. Interpolation may overshoot. An unverified map location is not an accepted inverse design.</p></div><div class="atlas-plot"><canvas id="atlas" width="660" height="385" tabindex="0" role="img" aria-label="Interpolated gap map over L1 and L2. Click a point to set the geometry; keyboard users can use the equivalent L1 and L2 inputs."></canvas><p id="atlas-readout" class="chart-readout">White markers: saved M25-checked candidates. Black marker: current inputs.</p></div></section>
+    <section id="method" class="methods-section"><div class="section-heading"><div><div class="section-label">04 / UNDER THE HOOD</div><h2>Physics you can explain.</h2></div><p>Fixed materials. Explicit numerics. Traceable results.</p></div><div class="method-grid"><article><span class="method-number">01</span><h3>Geometry & materials</h3><p>Two oppositely oriented, disk-clipped equilateral air holes in a hexagonal dielectric lattice. The para geometry is the supported family.</p><dl><div><dt>Dielectric</dt><dd>εᵣ = 9 · n = 3</dd></div><div><dt>Air inclusions</dt><dd>εᵣ = 1 · n = 1</dd></div><div><dt>Lattice constant</dt><dd>a = 242.5 μm</dd></div><div><dt>Clipping radius</dt><dd>R = L / (1.5√3)</dd></div></dl><p class="micro">Idealized, lossless, nondispersive materials. No specific real material composition is asserted.</p></article><article><span class="method-number">02</span><h3>Forward physics</h3><p>Interface-energy plane-wave expansion with fixed radial-projector Fourier quadrature. Solve the electromagnetic eigenproblem along the sampled path.</p><dl><div><dt>Polarization</dt><dd>TE (H<sub>z</sub>), E in plane</dd></div><div><dt>Fourier cutoff</dt><dd>M20; inverse checked at M25</dd></div><div><dt>Quadrature</dt><dd>Projector 128 · material arc 64</dd></div><div><dt>Precision</dt><dd>float64 / complex128</dd></div></dl><p class="micro">The H<sub>z</sub> convention corresponds to the saved COMSOL 2D TM naming. This page displays PWE results, not COMSOL spectra.</p></article><article><span class="method-number">03</span><h3>Inverse design</h3><p>Two-edge requests use bounded least squares with finite-difference PWE derivatives. Saved edge pairs can propose a start; fresh physics checks both target edges.</p><dl><div><dt>Search objective</dt><dd>max f₁ = requested f1; min f₂ = requested f2</dd></div><div><dt>Internal target tolerance</dt><dd>0.01 GHz at M20</dd></div><div><dt>Final target tolerance</dt><dd>0.05 GHz at M25</dd></div><div><dt>Empirical guard</dt><dd>For each edge: error at M20 + refinement change ≤ 0.05</dd></div></dl><p class="micro">Up to 36 M20 search evaluations, including derivative probes; final refinement is additional. Unresolved searches do not prove infeasibility. This adjusts two lengths, not arbitrary topology.</p></article></div>
+      <details class="provenance-details"><summary>Source, trace & reproducibility</summary><div id="provenance-detail"></div><p>The model specification is <code>configs/geometry_spec.yaml</code>; numerical settings come from <code>configs/pure_pwe_math_inverse_v1.json</code>. New runs are isolated under <code>results/studio_runs/</code> with request, manifest, checkpoints and result JSON. Historical evidence is read-only. Export the result to retain full arrays and validation details.</p><div id="trace"></div></details>
+    </section>
+    <footer><span class="footer-brand">PWE STUDIO</span><span>Built for scientific exploration, not black-box predictions.</span><span>Local-only · Pure physics</span></footer>
+  </main>
+</body>
+</html>

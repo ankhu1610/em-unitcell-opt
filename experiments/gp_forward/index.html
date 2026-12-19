@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GP forward prediction</title><link rel="stylesheet" href="/style.css">
+<body><main>
+<h1>GP forward prediction</h1>
+<p>Enter unit-cell dimensions to predict the two band edges, gap width and centre frequency.</p>
+<p id="model">Loading model details…</p>
+<form id="form">
+<label>L1 (µm) <input id="l1" type="number" step="any" required value="166.38796184"></label>
+<label>L2 (µm) <input id="l2" type="number" step="any" required value="97.11969873"></label>
+<button type="submit">Predict band edges</button>
+</form>
+<p id="bounds"></p><p id="error" role="alert"></p>
+<section id="result" hidden><h2>Predicted response</h2>
+<table><thead><tr><th>Quantity</th><th>GHz</th></tr></thead><tbody id="values"></tbody></table>
+<p id="timing"></p>
+<p>Uncertainty values are GP standard deviations. Their coverage has not been calibrated. Predictions require PWE verification before accepting a design.</p>
+<p>This model predicts the edges along the sampled Γ–M–K–Γ path. A full predicted band diagram requires a spectral surrogate.</p>
+<button id="verify">Verify these dimensions with M20 PWE</button>
+<p id="job" role="status"></p>
+</section>
+<p><a href="/">Open PWE Studio</a></p>
+</main><script src="/gp.js"></script></body></html>
